@@ -21,6 +21,7 @@ Zepp app → your Bip 6 → Developer Mode → **+ → Scan**, then scan from an
 
 Mini app in the same style: today's steps and last workout on the home screen, tap for the
 7-day step chart + daily list, or your workout history with VO2 max, training load and recovery.
+Tap a workout to see its kcal (estimated from the watch's calorie total, sampled every 10 minutes).
 
 <img src="qr/tall-log-preview.png" width="700">
 

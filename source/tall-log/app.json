@@ -4,7 +4,10 @@
     "appId": 3816427,
     "appName": "Tall Log",
     "appType": "app",
-    "version": { "code": 1, "name": "1.0.0" },
+    "version": {
+      "code": 1,
+      "name": "1.0.0"
+    },
     "icon": "icon.png",
     "vender": "tsioutras98",
     "description": "Steps and workout history in the Tall Type style"
@@ -13,34 +16,60 @@
     "data:os.device.info",
     "data:user.hd.step",
     "data:user.hd.workout",
+    "data:user.hd.calorie",
     "device:os.alarm",
     "device:os.bg_service",
     "device:os.local_storage"
   ],
   "runtime": {
-    "apiVersion": { "compatible": "4.0", "target": "4.0", "minVersion": "4.0" }
+    "apiVersion": {
+      "compatible": "4.0",
+      "target": "4.0",
+      "minVersion": "4.0"
+    }
   },
   "debug": false,
   "targets": {
     "bip6": {
       "module": {
         "page": {
-          "pages": ["page/index", "page/steps", "page/workouts"]
+          "pages": [
+            "page/index",
+            "page/steps",
+            "page/workouts",
+            "page/workout"
+          ]
         },
         "app-service": {
-          "services": ["app-service/logger"]
+          "services": [
+            "app-service/logger"
+          ]
         }
       },
       "platforms": [
-        { "name": "bip6-cn", "deviceSource": 9765120, "dw": 390 },
-        { "name": "bip6", "deviceSource": 9765121, "dw": 390 },
-        { "name": "bip6-b", "deviceSource": 10158337, "dw": 390 }
+        {
+          "name": "bip6-cn",
+          "deviceSource": 9765120,
+          "dw": 390
+        },
+        {
+          "name": "bip6",
+          "deviceSource": 9765121,
+          "dw": 390
+        },
+        {
+          "name": "bip6-b",
+          "deviceSource": 10158337,
+          "dw": 390
+        }
       ],
       "designWidth": 390
     }
   },
   "i18n": {
-    "en-US": { "appName": "Tall Log" }
+    "en-US": {
+      "appName": "Tall Log"
+    }
   },
   "defaultLanguage": "en-US"
 }

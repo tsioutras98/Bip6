@@ -16,6 +16,12 @@ export const FONT_SMALL = 'fonts/text.ttf' // Inter Display Regular
 export const SMALL = 21
 export const COL = [32, 196, 312] // the watchface's three top columns
 export const TOP_Y = 30
+// visible side margins used everywhere
+export const MARGIN_L = 40
+export const MARGIN_R = 350
+export const BIG_X = 36 // big digits have ~4px side bearing
+export const ROW_L = MARGIN_L
+export const ROW_R = MARGIN_R
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function setup() {
@@ -38,16 +44,19 @@ export function text(o) {
     font: o.big ? FONT_BIG : FONT_SMALL,
     align_h: o.align || hmUI.align.LEFT,
     align_v: hmUI.align.TOP,
-    text_style: hmUI.text_style.NONE,
+    text_style: hmUI.text_style.ELLIPSIS, // never marquee-scroll
   })
 }
 
 // value over label, like "8213 / Steps" on the watchface
-export function stat(col, value, label, y, xOverride) {
-  const x = xOverride || COL[col]
-  const w = col === 2 ? W - x - 10 : 150
-  text({ x, y: y || TOP_Y, w, text: value })
-  text({ x, y: (y || TOP_Y) + 25, w, text: label, color: C.DIM })
+// left column starts at the left margin, middle is centred, right ends at the right margin
+export function stat(col, value, label, y) {
+  const yy = y || TOP_Y
+  const x = col === 0 ? MARGIN_L : col === 1 ? 135 : 230
+  const w = col === 0 ? 120 : 120
+  const align = col === 0 ? hmUI.align.LEFT : col === 1 ? hmUI.align.CENTER_H : hmUI.align.RIGHT
+  text({ x, y: yy, w, text: value, align })
+  text({ x, y: yy + 25, w, text: label, color: C.DIM, align })
 }
 
 export function rect(x, y, w, h, color, radius) {

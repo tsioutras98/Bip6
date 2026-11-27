@@ -1,6 +1,7 @@
 // Workout data the watch exposes to apps: start time + duration of each workout,
 // plus VO2 max, training load and recovery time.
 import { Workout } from '@zos/sensor'
+import { loadKcalCache } from './callog'
 
 function toMs(t) {
   const n = Number(t) || 0
@@ -26,6 +27,12 @@ export function loadWorkouts() {
     .filter((h) => h.start > 0)
     .sort((a, b) => b.start - a.start)
   return { list, status }
+}
+
+// workouts with their measured kcal (null when not measured)
+export function withKcal(list) {
+  const cache = loadKcalCache()
+  return list.map((w) => Object.assign({}, w, { kcal: cache[String(w.start)] === undefined ? null : cache[String(w.start)] }))
 }
 
 export function formatDuration(sec) {
