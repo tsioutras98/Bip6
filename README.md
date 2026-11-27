@@ -14,3 +14,20 @@ Zepp app → your Bip 6 → Developer Mode → **+ → Scan**, then scan from an
 ## Files
 - `tall-type-release.zpk` / `tall-type.zpk` – installable packages
 - `source/tall-type/` – project source (Zepp OS, build with `zeus build`)
+
+---
+
+# Tall Log — steps & workout history app
+
+Mini app in the same style: today's steps and last workout on the home screen, tap for the
+7-day step chart + daily list, or your workout history with VO2 max, training load and recovery.
+
+<img src="qr/tall-log-preview.png" width="700">
+
+**Install:** Developer Mode → **Mini App** tab → **+ → Scan**:
+
+<img src="qr/tall-log-qr.png" width="220">
+
+Then open **Tall Log** from the watch's app list once — it starts logging steps every hour in the background.
+Step history builds up from the day it's installed (the watch only gives apps today's count).
+Source: `source/tall-log/`.
