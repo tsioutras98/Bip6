@@ -50,10 +50,10 @@ Source: `source/dot-matrix/`.
 
 ---
 
-# Tall Home — Home Assistant control
+# Tall Home — lights & plugs
 
-Lights, switches, fans, toggles, scenes and scripts from Home Assistant. Tap a row to toggle,
-tap a light's % to set brightness. Talks to Home Assistant through the Zepp app on your phone.
+Controls **LSC Smart Connect / Smart Life / Tuya** devices (via the Tuya cloud) or **Home Assistant**.
+Tap a row to toggle, tap a light's % to set brightness. Talks to the cloud through the Zepp app on your phone.
 
 <img src="qr/tall-home-preview.png" width="700">
 
@@ -61,6 +61,7 @@ tap a light's % to set brightness. Talks to Home Assistant through the Zepp app 
 
 <img src="qr/tall-home-qr.png" width="220">
 
-**Set up:** Zepp app → your watch → Tall Home → Settings → enter your Home Assistant address
-and a long-lived access token (Home Assistant → Profile → Security). Pick the devices to show.
+**Set up (LSC lights):** move the lights to the Smart Life app, create a free Cloud project on
+iot.tuya.com, link your Smart Life account (Devices → Link App Account → scan with Smart Life), then
+enter the project's Access ID + Access Secret in Zepp app → Tall Home → Settings.
 Source: `source/tall-home/` (`npm install` before `zeus build`).

@@ -95,10 +95,11 @@ Page(
     showError(code) {
       this.header.on.setProperty(hmUI.prop.TEXT, '--')
       this.header.total.setProperty(hmUI.prop.TEXT, '--')
-      if (code === 'setup') return this.message('Set up', 'Zepp app → Tall Home → Settings: add your Home Assistant address and token')
-      if (code === 'token') return this.message('Token rejected', 'Create a new long-lived token in Home Assistant and paste it in Settings', true)
+      if (code === 'setup') return this.message('Set up', 'Zepp app → Tall Home → Settings: connect your LSC / Smart Life lights')
+      if (code === 'token') return this.message('Not allowed', 'Check the keys in Zepp app → Tall Home → Settings', true)
+      if (code === 'expired') return this.message('Expired', 'Extend the free IoT Core service on iot.tuya.com', true)
       if (code === 'phone') return this.message('No phone', 'Keep your phone nearby with the Zepp app running', true)
-      return this.message('Offline', "Can't reach Home Assistant from your phone", true)
+      return this.message('Offline', "Can't reach your lights from your phone", true)
     },
 
     updateHeader() {
@@ -117,7 +118,7 @@ Page(
         const bg = this.keep(rect(0, y + 1, 390, ROW_H - 1, C.BG))
         this.keep(rect(ROW_L, y, ROW_R - ROW_L, 1, C.FAINT))
         const name = this.keep(text({ x: ROW_L, y: y + 17, w: 190, text: e.name }))
-        const kind = this.keep(text({ x: ROW_L, y: y + 42, w: 190, text: KIND[e.domain] || e.domain, color: C.DIM }))
+        const kind = this.keep(text({ x: ROW_L, y: y + 42, w: 190, text: (KIND[e.domain] || e.domain) + (e.unavailable ? ' · offline' : ''), color: C.DIM }))
         const val = this.keep(text({ x: 230, y: y + 12, w: ROW_R - 230, h: 62, text: valueText(e), size: 46, big: true, color: valueColor(e), align: hmUI.align.RIGHT }))
         this.state.rows[e.id] = { val }
         this.tappable([bg, name, kind], () => this.toggle(e.id))
@@ -172,7 +173,7 @@ Page(
           if (r && r.entity) Object.assign(e, r.entity)
           else {
             Object.assign(e, before)
-            hmUI.showToast({ text: "Couldn't reach Home Assistant" })
+            hmUI.showToast({ text: "Couldn't reach your lights" })
           }
         })
         .catch(() => {

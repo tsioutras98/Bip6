@@ -10,7 +10,7 @@
     },
     "icon": "icon.png",
     "vender": "tsioutras98",
-    "description": "Control Home Assistant lights and switches"
+    "description": "Control LSC / Smart Life (Tuya) or Home Assistant lights and plugs"
   },
   "permissions": [
     "data:os.device.info",

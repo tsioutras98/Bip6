@@ -81,7 +81,7 @@ Page(
             this.state.on = r.entity.on
             if (r.entity.on && r.entity.pct) this.state.pct = r.entity.pct
           } else {
-            hmUI.showToast({ text: "Couldn't reach Home Assistant" })
+            hmUI.showToast({ text: "Couldn't reach the light" })
           }
         })
         .catch(() => hmUI.showToast({ text: 'Phone not connected' }))
