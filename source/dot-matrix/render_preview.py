@@ -13,7 +13,7 @@ HR_C, ST_C = (82, 152), (82, 292)
 TP, BP = (133, 22), (77, 396)
 
 def row(c, folder, s, x, y, space, align="L", w=0, unit=None):
-    ims = [im(f"{folder}/{ch}.png") for ch in s] + ([im(unit)] if unit else [])
+    ims = [im(f"{folder}/{'minus' if ch == '-' else ch}.png") for ch in s] + ([im(unit)] if unit else [])
     tw = sum(i.width for i in ims) + space * (len(ims) - 1 if not unit else len(ims) - 2)
     if align == "C": x = x + (w - tw) // 2
     if align == "R": x = x + w - tw

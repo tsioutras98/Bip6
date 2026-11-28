@@ -139,17 +139,18 @@ save(glyph_img(ICONS["heart"], 3.2, 2.6, WHITE), "icon/heart.png")
 save(glyph_img(ICONS["walk"], 2.8, 2.3, WHITE), "icon/walk.png")
 save(glyph_img(ICONS["batt"], 3.0, 2.4, WHITE), "icon/batt.png")
 
-# ---------------- weather: icon + word, 29 conditions (watch's own order) ----------------
-WEATHER = [("cloud", "Cloudy"), ("rain", "Shower"), ("snow", "Snow"), ("sun", "Sunny"), ("cloud", "Cloudy"),
-           ("rain", "Rain"), ("snow", "Snow"), ("rain", "Rain"), ("snow", "Snow"), ("snow", "Snow"),
-           ("rain", "Rain"), ("dust", "Sand"), ("snow", "Sleet"), ("fog", "Fog"), ("fog", "Haze"),
-           ("storm", "Storm"), ("snow", "Snow"), ("dust", "Dust"), ("rain", "Rain"), ("rain", "Hail"),
-           ("storm", "Storm"), ("rain", "Rain"), ("dust", "Sand"), ("dust", "Sand"), ("rain", "Rain"),
-           ("cloud", "--"), ("cloud", "Cloudy"), ("rain", "Shower"), ("moon", "Clear")]
+# ---------------- weather: dedicated icon + word, 29 conditions (watch's own order) ----------------
+from icons_wx import WX, WEATHER
 for i, (icon, word) in enumerate(WEATHER):
-    ic = glyph_img(ICONS[icon], 3.0, 2.4, WHITE)
+    ic = glyph_img(WX[icon], 2.6, 2.1, WHITE)
     tx = glyph_img(text_rows(word), 3.0, 2.4, WHITE)
-    save(combine([ic, tx], 9), f"weather/{i}.png")
+    save(combine([ic, tx], 8), f"weather/{i}.png")
+# contact sheet for checking
+sheet = Image.new("RGBA", (6 * 130, 3 * 60), (0, 0, 0, 255))
+for k, name in enumerate(WX):
+    ic = glyph_img(WX[name], 2.6 * 2, 2.1 * 2, WHITE)
+    sheet.alpha_composite(ic, ((k % 6) * 130 + 40, (k // 6) * 60 + 6))
+sheet.save("/tmp/wx_sheet.png")
 metrics["WEATHER_H"] = Image.open(os.path.join(A, "weather/3.png")).height
 
 # ---------------- rings ----------------
