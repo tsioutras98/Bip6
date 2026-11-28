@@ -1,6 +1,7 @@
 // Settings page inside the Zepp app (phone): connection + which devices to show on the watch.
 const ORANGE = '#F0582F'
 const DOMAIN_LABEL = { light: 'Lights', switch: 'Switches & plugs', fan: 'Fans', input_boolean: 'Toggles', scene: 'Scenes', script: 'Scripts' }
+const SRC_LABEL = { tuya: 'LSC / Smart Life', govee: 'Govee', ha: 'Home Assistant' }
 const REGIONS = [['eu', 'Central Europe'], ['weu', 'Western Europe'], ['us', 'US West'], ['use', 'US East'], ['cn', 'China'], ['in', 'India']]
 
 function section(title, children) {
@@ -43,7 +44,7 @@ function secretInput(s, key, label, placeholder) {
 AppSettingsPage({
   build(props) {
     const s = props.settingsStorage
-    const kind = s.getItem('backend') === 'ha' ? 'ha' : 'tuya'
+    const showHa = !!(s.getItem('ha_url') || s.getItem('show_ha'))
     const status = s.getItem('status') || ''
     let all = []
     let fav = []
@@ -87,31 +88,41 @@ AppSettingsPage({
       secretInput(s, 'ha_token', 'Long-lived access token', 'Profile → Security → Long-lived access tokens'),
     ]
 
+    const govee = [
+      Text({ style: { fontSize: '14px', color: '#333', marginBottom: '6px' } }, 'For Govee lights. Get a free key:'),
+      steps([
+        'Govee Home app → Profile → Settings (gear) → Apply for API Key.',
+        'Fill in name + reason (e.g. "control my lights from my watch"). The key arrives by email within minutes.',
+        'Paste the key below.',
+      ]),
+      secretInput(s, 'govee_key', 'Govee API key', 'from the email Govee sends you'),
+    ]
+
     const groups = []
-    Object.keys(DOMAIN_LABEL).forEach((d) => {
-      const items = all.filter((e) => e.domain === d)
-      if (!items.length) return
-      groups.push(section(DOMAIN_LABEL[d], items.map((e) =>
-        View({ style: { borderBottom: '1px solid #eee', padding: '4px 0' } }, [
-          Toggle({ label: e.name, value: fav.indexOf(e.id) !== -1, onChange: (v) => setFav(e.id, v) }),
-        ])
-      )))
+    Object.keys(SRC_LABEL).forEach((src) => {
+      Object.keys(DOMAIN_LABEL).forEach((d) => {
+        const items = all.filter((e) => (e.src || 'ha') === src && e.domain === d)
+        if (!items.length) return
+        groups.push(section(SRC_LABEL[src] + ' · ' + DOMAIN_LABEL[d], items.map((e) =>
+          View({ style: { borderBottom: '1px solid #eee', padding: '4px 0' } }, [
+            Toggle({ label: e.name, value: fav.indexOf(e.id) !== -1, onChange: (v) => setFav(e.id, v) }),
+          ])
+        )))
+      })
     })
 
     return View({ style: { padding: '12px 20px 40px' } }, [
       Text({ style: { fontSize: '26px', fontWeight: 'bold' } }, 'Tall Home'),
       Text({ style: { fontSize: '14px', color: '#666', marginTop: '6px' } }, 'Control your lights and plugs from your Bip 6.'),
 
-      section('Connect to', [
-        View({ style: { display: 'flex', flexDirection: 'row', flexWrap: 'wrap' } }, [
-          chip('LSC / Smart Life', kind === 'tuya', () => s.setItem('backend', 'tuya')),
-          chip('Home Assistant', kind === 'ha', () => s.setItem('backend', 'ha')),
-        ]),
-      ]),
+      section('LSC / Smart Life (Tuya)', tuya),
+      section('Govee', govee),
+      showHa
+        ? section('Home Assistant (optional)', ha)
+        : View({ style: { marginTop: '16px' } }, [Button({ label: '+ Home Assistant (optional)', style: { fontSize: '13px', borderRadius: '16px', background: '#eee', color: '#333' }, onClick: () => s.setItem('show_ha', '1') })]),
 
-      section(kind === 'tuya' ? 'Tuya cloud' : 'Home Assistant', [
-        ...(kind === 'tuya' ? tuya : ha),
-        status ? Text({ style: { fontSize: '14px', marginTop: '12px', color: status.indexOf('Connected') === 0 ? '#2a9d55' : ORANGE } }, status) : View({}, []),
+      View({ style: { marginTop: '22px' } }, [
+        status ? Text({ style: { fontSize: '14px', color: status.indexOf('Cannot') === -1 && status.indexOf('rejected') === -1 && status.indexOf('wrong') === -1 && status.indexOf('error') === -1 && status.indexOf('expired') === -1 ? '#2a9d55' : ORANGE, whiteSpace: 'pre-line' } }, status) : View({}, []),
         Button({
           label: 'Connect / refresh devices',
           style: { marginTop: '12px', fontSize: '14px', borderRadius: '20px', background: ORANGE, color: 'white' },

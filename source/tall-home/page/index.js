@@ -5,7 +5,8 @@ import { getScrollTop } from '@zos/page'
 import { BasePage } from '@zeppos/zml/base-page'
 import { setup, text, stat, rect, C, ROW_L, ROW_R } from '../utils/ui'
 
-const KIND = { light: 'Light', switch: 'Switch', fan: 'Fan', input_boolean: 'Toggle', scene: 'Scene', script: 'Script' }
+const KIND = { light: 'Light', switch: 'Plug', fan: 'Fan', input_boolean: 'Toggle', scene: 'Scene', script: 'Script' }
+const SRC = { tuya: 'LSC', govee: 'Govee', ha: 'HA' }
 const ROW_H = 86
 const LIST_Y = 96
 
@@ -88,6 +89,7 @@ Page(
           if (r && r.error) return this.showError(r.error)
           this.state.list = (r && r.list) || []
           this.renderList()
+          if (r && r.failed && r.failed.length) hmUI.showToast({ text: r.failed.join(', ') + ' not reachable' })
         })
         .catch(() => this.showError('phone'))
     },
@@ -95,7 +97,7 @@ Page(
     showError(code) {
       this.header.on.setProperty(hmUI.prop.TEXT, '--')
       this.header.total.setProperty(hmUI.prop.TEXT, '--')
-      if (code === 'setup') return this.message('Set up', 'Zepp app → Tall Home → Settings: connect your LSC / Smart Life lights')
+      if (code === 'setup') return this.message('Set up', 'Zepp app → Tall Home → Settings: connect your LSC and Govee lights')
       if (code === 'token') return this.message('Not allowed', 'Check the keys in Zepp app → Tall Home → Settings', true)
       if (code === 'expired') return this.message('Expired', 'Extend the free IoT Core service on iot.tuya.com', true)
       if (code === 'phone') return this.message('No phone', 'Keep your phone nearby with the Zepp app running', true)
@@ -118,7 +120,7 @@ Page(
         const bg = this.keep(rect(0, y + 1, 390, ROW_H - 1, C.BG))
         this.keep(rect(ROW_L, y, ROW_R - ROW_L, 1, C.FAINT))
         const name = this.keep(text({ x: ROW_L, y: y + 17, w: 190, text: e.name }))
-        const kind = this.keep(text({ x: ROW_L, y: y + 42, w: 190, text: (KIND[e.domain] || e.domain) + (e.unavailable ? ' · offline' : ''), color: C.DIM }))
+        const kind = this.keep(text({ x: ROW_L, y: y + 42, w: 190, text: (KIND[e.domain] || e.domain) + ' · ' + (e.unavailable ? 'offline' : SRC[e.src] || ''), color: C.DIM }))
         const val = this.keep(text({ x: 230, y: y + 12, w: ROW_R - 230, h: 62, text: valueText(e), size: 46, big: true, color: valueColor(e), align: hmUI.align.RIGHT }))
         this.state.rows[e.id] = { val }
         this.tappable([bg, name, kind], () => this.toggle(e.id))

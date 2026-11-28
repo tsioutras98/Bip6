@@ -52,7 +52,7 @@ Source: `source/dot-matrix/`.
 
 # Tall Home — lights & plugs
 
-Controls **LSC Smart Connect / Smart Life / Tuya** devices (via the Tuya cloud) or **Home Assistant**.
+Controls **LSC Smart Connect / Smart Life / Tuya** and **Govee** devices in one list (plus optional **Home Assistant**).
 Tap a row to toggle, tap a light's % to set brightness. Talks to the cloud through the Zepp app on your phone.
 
 <img src="qr/tall-home-preview.png" width="700">
@@ -64,4 +64,6 @@ Tap a row to toggle, tap a light's % to set brightness. Talks to the cloud throu
 **Set up (LSC lights):** move the lights to the Smart Life app, create a free Cloud project on
 iot.tuya.com, link your Smart Life account (Devices → Link App Account → scan with Smart Life), then
 enter the project's Access ID + Access Secret in Zepp app → Tall Home → Settings.
+
+**Set up (Govee):** Govee Home app → Profile → Settings → Apply for API Key; paste the emailed key in Tall Home → Settings.
 Source: `source/tall-home/` (`npm install` before `zeus build`).
