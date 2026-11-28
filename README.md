@@ -47,3 +47,20 @@ battery on top, temperature + weather at the bottom — all drawn in dots.
 <img src="qr/dot-matrix-qr.png" width="220">
 
 Source: `source/dot-matrix/`.
+
+---
+
+# Tall Home — Home Assistant control
+
+Lights, switches, fans, toggles, scenes and scripts from Home Assistant. Tap a row to toggle,
+tap a light's % to set brightness. Talks to Home Assistant through the Zepp app on your phone.
+
+<img src="qr/tall-home-preview.png" width="700">
+
+**Install:** Developer Mode → **Mini App** tab → **+ → Scan**:
+
+<img src="qr/tall-home-qr.png" width="220">
+
+**Set up:** Zepp app → your watch → Tall Home → Settings → enter your Home Assistant address
+and a long-lived access token (Home Assistant → Profile → Security). Pick the devices to show.
+Source: `source/tall-home/` (`npm install` before `zeus build`).
