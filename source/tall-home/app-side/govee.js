@@ -3,6 +3,8 @@
 const BASE = 'https://openapi.api.govee.com/router/api/v1'
 const ON_OFF = 'devices.capabilities.on_off'
 const RANGE = 'devices.capabilities.range'
+const COLOR = 'devices.capabilities.color_setting'
+import { rgbToInt, intToRgb } from '../utils/color'
 
 let rid = 0
 const requestId = () => 'tallhome-' + Date.now() + '-' + rid++
@@ -57,6 +59,7 @@ export function makeGovee(fetchFn, key) {
     const m = meta[id] || { name: sku, type: '', caps: [] }
     const online = get('online')
     const bright = get('brightness')
+    const colorInt = get('colorRgb')
     const isLight = /light/i.test(m.type) || hasCap(m, 'brightness')
     return {
       id,
@@ -66,6 +69,8 @@ export function makeGovee(fetchFn, key) {
       action: false,
       unavailable: online === false,
       dim: hasCap(m, 'brightness'),
+      color: hasCap(m, 'colorRgb'),
+      rgb: typeof colorInt === 'number' && colorInt > 0 && !(get('colorTemperatureK') > 0) ? intToRgb(colorInt) : null,
       pct: typeof bright === 'number' ? Math.max(1, Math.min(100, Math.round(bright))) : 0,
     }
   }
@@ -96,6 +101,20 @@ export function makeGovee(fetchFn, key) {
       if (pct === 0) return control(id, ON_OFF, 'powerSwitch', 0)
       await control(id, ON_OFF, 'powerSwitch', 1)
       return control(id, RANGE, 'brightness', pct)
+    },
+    async setColor(id, rgb) {
+      if (!meta[id]) await devices()
+      await control(id, ON_OFF, 'powerSwitch', 1)
+      if (!rgb) {
+        const m = meta[id]
+        const ct = m && m.caps.find((c) => c.instance === 'colorTemperatureK')
+        if (ct) {
+          const r = (ct.parameters && ct.parameters.range) || { min: 2700, max: 6500 }
+          return control(id, COLOR, 'colorTemperatureK', Math.max(r.min, Math.min(r.max, 4000)))
+        }
+        return control(id, COLOR, 'colorRgb', rgbToInt([255, 255, 255]))
+      }
+      return control(id, COLOR, 'colorRgb', rgbToInt(rgb))
     },
   }
 }

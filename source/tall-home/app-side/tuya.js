@@ -1,6 +1,7 @@
 // Tuya cloud client (LSC Smart Connect, Smart Life, Tuya Smart devices).
 // Signing: https://developer.tuya.com/en/docs/iot/new-singnature
 import { sha256Hex, hmacSha256Hex } from './sha256'
+import { hsvToRgb, rgbToHsv } from '../utils/color'
 
 export const REGIONS = {
   eu: 'https://openapi.tuyaeu.com', // Central Europe
@@ -46,9 +47,23 @@ export function compactDevice(d, status) {
     const v = Number(val(status, b[0])) || 0
     pct = Math.max(1, Math.min(100, Math.round(((v - b[1]) / (b[2] - b[1])) * 99 + 1)))
   }
+  // colour: colour_data_v2 {h 0-360, s/v 0-1000} or colour_data {h, s/v 0-255}
+  const colourCode = firstCode(status, ['colour_data_v2', 'colour_data'])
+  let rgb = null
+  if (colourCode && val(status, 'work_mode') === 'colour') {
+    try {
+      let c = val(status, colourCode)
+      if (typeof c === 'string') c = JSON.parse(c)
+      const max = colourCode === 'colour_data_v2' ? 1000 : 255
+      rgb = hsvToRgb(c.h, c.s / max, 1)
+    } catch (e) {}
+  }
   return {
     id: d.id,
     name: String(d.name || d.id),
+    color: !!colourCode,
+    rgb,
+    _colour: colourCode,
     domain: domain || (b ? 'light' : 'switch'),
     on: power ? val(status, power) === true : false,
     action: false,
@@ -143,6 +158,23 @@ export function makeTuya(fetchFn, cfg) {
         cmds.push({ code, value: Math.round(min + ((pct - 1) / 99) * (max - min)) })
       }
       return api('POST', `/v1.0/devices/${id}/commands`, { commands: cmds })
+    },
+    async setColor(id, rgb) {
+      const st = await status(id)
+      const e = compactDevice({ id, online: true }, st)
+      if (!e._colour) throw new Error('unsupported')
+      if (!rgb) {
+        // white
+        return api('POST', `/v1.0/devices/${id}/commands`, { commands: [{ code: e._power, value: true }, { code: 'work_mode', value: 'white' }] })
+      }
+      const hsv = rgbToHsv(rgb)
+      const max = e._colour === 'colour_data_v2' ? 1000 : 255
+      // keep the current brightness as the colour's brightness
+      const v = Math.max(0.1, (e.pct || 100) / 100)
+      const value = { h: Math.round(hsv.h), s: Math.round(hsv.s * max), v: Math.round(v * max) }
+      return api('POST', `/v1.0/devices/${id}/commands`, {
+        commands: [{ code: e._power, value: true }, { code: 'work_mode', value: 'colour' }, { code: e._colour, value }],
+      })
     },
   }
 }

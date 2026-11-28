@@ -34,8 +34,13 @@ export function compact(s) {
   const a = s.attributes || {}
   const modes = a.supported_color_modes || []
   const dimmable = domain === 'light' && (a.brightness !== undefined || modes.some((m) => m !== 'onoff'))
+  const colorModes = ['hs', 'rgb', 'rgbw', 'rgbww', 'xy']
+  const color = domain === 'light' && modes.some((m) => colorModes.indexOf(m) !== -1)
+  const rgb = color && s.state === 'on' && a.color_mode !== 'color_temp' && Array.isArray(a.rgb_color) ? a.rgb_color : null
   return {
     id: s.entity_id,
+    color,
+    rgb,
     name: String(a.friendly_name || s.entity_id.split('.')[1].replace(/_/g, ' ')),
     domain,
     on: s.state === 'on',
@@ -68,6 +73,11 @@ export async function setBrightness(fetchFn, cfg, id, pct) {
   pct = Math.max(0, Math.min(100, Math.round(pct)))
   if (pct === 0) return call(fetchFn, cfg, 'POST', '/api/services/light/turn_off', { entity_id: id })
   return call(fetchFn, cfg, 'POST', '/api/services/light/turn_on', { entity_id: id, brightness_pct: pct })
+}
+
+export async function setColor(fetchFn, cfg, id, rgb) {
+  const body = rgb ? { entity_id: id, rgb_color: rgb } : { entity_id: id, color_temp_kelvin: 4000 }
+  return call(fetchFn, cfg, 'POST', '/api/services/light/turn_on', body)
 }
 
 export function errorCode(e) {

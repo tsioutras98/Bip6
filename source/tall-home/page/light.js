@@ -1,5 +1,6 @@
 // One dimmable light: big brightness %, drag the slider left/right to dim, on/off button.
 import * as hmUI from '@zos/ui'
+import { push } from '@zos/router'
 import { onGesture, offGesture, GESTURE_LEFT, GESTURE_RIGHT } from '@zos/interaction'
 import { BasePage } from '@zeppos/zml/base-page'
 import { setup, text, rect, C, ROW_L, ROW_R } from '../utils/ui'
@@ -47,11 +48,22 @@ Page(
         callback: (ev) => (ev === GESTURE_LEFT || ev === GESTURE_RIGHT) && (this.state.drag !== null || Date.now() < this.state.dragUntil),
       })
 
+      // bottom row: on/off (2/3) + colour (1/3, always white) for colour lights
+      const hasColor = !!e.color
+      const GAP = 10
+      const colorW = hasColor ? Math.round((ROW_R - ROW_L - GAP) / 3) : 0
       this.power = hmUI.createWidget(hmUI.widget.BUTTON, {
-        x: ROW_L, y: 360, w: ROW_R - ROW_L, h: 58, radius: 29, text: '', text_size: 24,
+        x: ROW_L, y: 360, w: ROW_R - ROW_L - (hasColor ? colorW + GAP : 0), h: 58, radius: 29, text: '', text_size: 24,
         normal_color: C.ACCENT, press_color: 0xb8401f, color: 0x000000,
         click_func: () => this.setPct(this.state.on ? 0 : Math.max(this.state.pct, 50), true),
       })
+      if (hasColor) {
+        hmUI.createWidget(hmUI.widget.BUTTON, {
+          x: ROW_R - colorW, y: 360, w: colorW, h: 58, radius: 29, text: 'C', text_size: 26,
+          normal_color: 0xffffff, press_color: 0xbbbbbb, color: 0x000000,
+          click_func: () => push({ url: 'page/color', params: JSON.stringify({ id: e.id, name: e.name, rgb: e.rgb || null }) }),
+        })
+      }
       this.paint()
     },
 

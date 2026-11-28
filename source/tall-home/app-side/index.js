@@ -29,6 +29,7 @@ function sources() {
       getEntity: (id) => HA.getEntity(doFetch, ha, id),
       toggle: (id) => HA.toggle(doFetch, ha, id),
       setBrightness: (id, pct) => HA.setBrightness(doFetch, ha, id, pct),
+      setColor: (id, rgb) => HA.setColor(doFetch, ha, id, rgb),
       error: HA.errorCode,
       message: (e) => {
         const c = HA.errorCode(e)
@@ -49,7 +50,7 @@ function favourites() {
   }
 }
 
-const strip = (src, e) => ({ id: src + ':' + e.id, name: e.name, domain: e.domain, on: e.on, action: e.action, unavailable: e.unavailable, dim: e.dim, pct: e.pct, src })
+const strip = (src, e) => ({ id: src + ':' + e.id, name: e.name, domain: e.domain, on: e.on, action: e.action, unavailable: e.unavailable, dim: e.dim, pct: e.pct, color: !!e.color, rgb: e.rgb || null, src })
 
 function route(fullId) {
   const i = fullId.indexOf(':')
@@ -111,6 +112,9 @@ async function handle(req) {
       await wait(r.src.settle)
     } else if (req.method === 'BRIGHTNESS') {
       await r.src.setBrightness(r.id, p.pct)
+      await wait(r.src.settle)
+    } else if (req.method === 'COLOR') {
+      await r.src.setColor(r.id, p.rgb || null)
       await wait(r.src.settle)
     } else if (req.method !== 'GET') return { error: 'unknown' }
     return { entity: strip(r.key, await r.src.getEntity(r.id)) }

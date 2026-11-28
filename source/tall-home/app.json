@@ -30,7 +30,8 @@
         "page": {
           "pages": [
             "page/index",
-            "page/light"
+            "page/light",
+            "page/color"
           ]
         },
         "app-side": {
