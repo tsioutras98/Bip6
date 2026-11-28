@@ -53,7 +53,7 @@ Source: `source/dot-matrix/`.
 # Tall Home — lights & plugs
 
 Controls **LSC Smart Connect / Smart Life / Tuya** and **Govee** devices in one list (plus optional **Home Assistant**).
-Tap a row to toggle, tap a light's % to set brightness. Talks to the cloud through the Zepp app on your phone.
+Tap a row to toggle; tap a light's % and slide left/right to dim. Talks to the cloud through the Zepp app on your phone.
 
 <img src="qr/tall-home-preview.png" width="700">
 
