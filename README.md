@@ -32,3 +32,18 @@ Tap a workout to see its kcal (estimated from the watch's calorie total, sampled
 Then open **Tall Log** from the watch's app list once — it starts logging steps every hour in the background.
 Step history builds up from the day it's installed (the watch only gives apps today's count).
 Source: `source/tall-log/`.
+
+---
+
+# Dot Matrix watchface
+
+Orange hour, white minutes, heart-rate and step rings (orange ticks = progress to your step goal),
+battery on top, temperature + weather at the bottom — all drawn in dots.
+
+<img src="qr/dot-matrix-preview.png" width="260">
+
+**Install:** Developer Mode → **Watch Face** tab → **+ → Scan**:
+
+<img src="qr/dot-matrix-qr.png" width="220">
+
+Source: `source/dot-matrix/`.
